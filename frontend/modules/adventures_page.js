@@ -1,25 +1,99 @@
 
 import config from "../conf/index.js";
 
+function getParams(search) {
+  const params = {};
+  search.slice(1).split("&").forEach(s => {
+    const [key, value] = s.split("=");
+    params[key] = value;
+  });
+
+  return params;
+}
+
 //Implementation to extract city from query params
 function getCityFromURL(search) {
-  // TODO: MODULE_ADVENTURES
+  // DONE: MODULE_ADVENTURES
   // 1. Extract the city id from the URL's Query Param and return it
-
+  const params = getParams(search);
+  return params["city"];
 }
 
 //Implementation of fetch call with a paramterized input based on city
 async function fetchAdventures(city) {
-  // TODO: MODULE_ADVENTURES
+  // DONE: MODULE_ADVENTURES
   // 1. Fetch adventures using the Backend API and return the data
+  const url = config.backendEndpoint + `/adventures?city=${city}`;
 
+  try {
+    let res = await fetch(url);
+    res = await res.json();
+    return res;
+  } catch(err) {
+    console.log(`Error while fetching adventures for ${city}: ${err}`);
+    return null;
+  }
+}
+
+function createAdventureCardInfoDiv(adventure) {
+  const mainDiv = document.createElement("div");
+  mainDiv.classList.add("adventure-info");
+
+  const topDiv = document.createElement("div");
+  const topH5 = document.createElement("h5");
+  topH5.textContent = adventure.name;
+  const topP = document.createElement("p");
+  topP.textContent = `₹${adventure.costPerHead}`;
+  topDiv.append(topH5, topP);
+
+  const bottomDiv = document.createElement("div");
+  const bottomH5 = document.createElement("h5");
+  bottomH5.textContent = "Duration";
+  const bottomP = document.createElement("p");
+  bottomP.textContent = `${adventure.duration} Hours`;
+  bottomDiv.append(bottomH5, bottomP);
+
+  mainDiv.append(topDiv, bottomDiv);
+  return mainDiv;
+}
+
+function createAdventureCol(adventure) {
+  const adventureCol = document.createElement("div");
+  adventureCol.classList.add("col-6", "col-lg-3");
+
+  const anchorTag = document.createElement("a");
+  anchorTag.id = adventure.id;
+  anchorTag.href = `../detail/?adventure=${adventure.id}`;
+
+  const adventureCard = document.createElement("div");
+  adventureCard.classList.add("activity-card");
+
+  const image = document.createElement("img");
+  image.src = adventure.image;
+  image.alt = "name";
+
+  const categoryBanner = document.createElement("div");
+  categoryBanner.textContent = adventure.category;
+  categoryBanner.classList.add("category-banner");
+
+  const infoDiv = createAdventureCardInfoDiv(adventure);
+
+  adventureCard.append(image, categoryBanner, infoDiv);
+  anchorTag.append(adventureCard);
+  adventureCol.append(anchorTag);
+  return adventureCol;
 }
 
 //Implementation of DOM manipulation to add adventures for the given city from list of adventures
 function addAdventureToDOM(adventures) {
   // TODO: MODULE_ADVENTURES
   // 1. Populate the Adventure Cards and insert those details into the DOM
+  const row = document.querySelector("#data");
 
+  for(const adventure of adventures) {
+    const adventureCol = createAdventureCol(adventure);
+    row.appendChild(adventureCol);
+  }
 }
 
 //Implementation of filtering by duration which takes in a list of adventures, the lower bound and upper bound of duration and returns a filtered list of adventures.
