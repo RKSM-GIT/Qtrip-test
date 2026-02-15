@@ -134,7 +134,7 @@
             let filteredAdventures = filterFunction(adventures, filters);
 
             //Updates the filtered adventures list to the DOM
-            addAdventureToDOM(filteredAdventures)
+            addAdventureToDOM(filteredAdventures);
 
             // Updates the DOM with filter pills if any
             generateFilterPillsAndUpdateDOM(filters);
@@ -146,7 +146,15 @@
             // TODO: MODULE_FILTERS
             // 1. Change the DOM to show the selected duration filter. Use the provided input event
             // 2. Invoke saveFiltersToLocalStorage here
+            filters.duration = event.target.value;
 
+            //Applies filters on the adventures list
+            let filteredAdventures = filterFunction(adventures, filters);
+
+            //Updates the filtered adventures list to the DOM
+            addAdventureToDOM(filteredAdventures);
+
+            saveFiltersToLocalStorage(filters);
         }
 
         //executed when clear button is clicked on duration filter dropdown
@@ -154,7 +162,16 @@
             // TODO: MODULE_FILTERS
             // 1. Change the DOM to clear the Duration filter. Refer clearCategory() below
             // 2. Invoke saveFiltersToLocalStorage here
+            filters.duration = "";
+            document.querySelector("#duration-select").value = "";
+            
+            //Applies filters on the adventures list
+            let filteredAdventures = filterFunction(adventures, filters);
 
+            //Updates the filtered adventures list to the DOM
+            addAdventureToDOM(filteredAdventures);
+
+            saveFiltersToLocalStorage(filters);
         }
 
 
@@ -175,8 +192,9 @@
             let filteredAdventures = filterFunction(adventures, filters);
             addAdventureToDOM(filteredAdventures);
 
-            // TODO: MODULE_FILTERS
+            // DONE: MODULE_FILTERS
             // 1. Invoke saveFiltersToLocalStorage here
+            saveFiltersToLocalStorage(filters);
         }
 
         //executed when clear button is clicked on category filter dropdown
@@ -188,8 +206,9 @@
             let filteredAdventures = filterFunction(adventures, filters);
             addAdventureToDOM(filteredAdventures);
 
-            // TODO: MODULE_FILTERS
+            // DONE: MODULE_FILTERS
             // 1. Invoke saveFiltersToLocalStorage here
+            saveFiltersToLocalStorage(filters);
         }
 
         //helper function

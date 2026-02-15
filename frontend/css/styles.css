@@ -118,7 +118,8 @@ footer {
   border-radius: 8px;
   cursor: pointer;
   -webkit-transition: 0.2s all;
-  overflow: visible;
+  overflow-y: hidden;
+  overflow-x: visible;
 
   display: flex;
   flex-direction: column;
@@ -192,6 +193,15 @@ footer {
   padding: 5px 20px;
   margin: 10px 10px 10px 0px;
 }
+
+.category-filter button {
+  border: none;
+  background: none;
+  color: orange;
+  margin-right: 0.5rem;
+  font-size: 20px;
+}
+
 .category-banner {
   position: absolute;
   /* height: 50px; */

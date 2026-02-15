@@ -89,6 +89,7 @@ function addAdventureToDOM(adventures) {
   // TODO: MODULE_ADVENTURES
   // 1. Populate the Adventure Cards and insert those details into the DOM
   const row = document.querySelector("#data");
+  row.innerHTML = "";
 
   for(const adventure of adventures) {
     const adventureCol = createAdventureCol(adventure);
@@ -100,14 +101,16 @@ function addAdventureToDOM(adventures) {
 function filterByDuration(list, low, high) {
   // TODO: MODULE_FILTERS
   // 1. Filter adventures based on Duration and return filtered list
-
+  const filteredList = list.filter(el => low <= el.duration && el.duration <= high);
+  return filteredList;
 }
 
 //Implementation of filtering by category which takes in a list of adventures, list of categories to be filtered upon and returns a filtered list of adventures.
 function filterByCategory(list, categoryList) {
   // TODO: MODULE_FILTERS
   // 1. Filter adventures based on their Category and return filtered list
-
+  const categorySet = new Set(categoryList.map((el) => el.toLocaleLowerCase()))
+  return list.filter(obj => categorySet.has(obj.category.toLocaleLowerCase()));
 }
 
 // filters object looks like this filters = { duration: "", category: [] };
@@ -122,15 +125,28 @@ function filterFunction(list, filters) {
   // 1. Handle the 3 cases detailed in the comments above and return the filtered list of adventures
   // 2. Depending on which filters are needed, invoke the filterByDuration() and/or filterByCategory() methods
 
+  if(filters.duration && filters.duration.length) {
+    const arr = filters.duration.split("-");
+    const low = +arr[0];
+    const high = +arr[1];
+    list = filterByDuration(list, low, high);
+  }
+
+  if(filters.category && filters.category.length) {
+    list = filterByCategory(list, filters.category);
+  }
 
   // Place holder for functionality to work in the Stubs
   return list;
 }
 
+const filtersKey = "filters";
+
 //Implementation of localStorage API to save filters to local storage. This should get called everytime an onChange() happens in either of filter dropdowns
 function saveFiltersToLocalStorage(filters) {
   // TODO: MODULE_FILTERS
   // 1. Store the filters as a String to localStorage
+  localStorage.setItem(filtersKey, JSON.stringify(filters));
 
   return true;
 }
@@ -139,21 +155,44 @@ function saveFiltersToLocalStorage(filters) {
 function getFiltersFromLocalStorage() {
   // TODO: MODULE_FILTERS
   // 1. Get the filters from localStorage and return String read as an object
-
+  const filters = JSON.parse(localStorage.getItem(filtersKey));
 
   // Place holder for functionality to work in the Stubs
-  return null;
+  return filters;
 }
 
 //Implementation of DOM manipulation to add the following filters to DOM :
 // 1. Update duration filter with correct value
 // 2. Update the category pills on the DOM
-
 function generateFilterPillsAndUpdateDOM(filters) {
   // TODO: MODULE_FILTERS
   // 1. Use the filters given as input, update the Duration Filter value and Generate Category Pills
+  const parentDiv = document.querySelector("#category-list");
+  parentDiv.innerHTML = "";
 
+  for(const category of filters.category) {
+    const pill = document.createElement("div");
+    pill.classList.add("category-filter");
+
+    // const removeButton = document.createElement("button");
+    // removeButton.innerHTML = "&times;";
+    // removeButton.addEventListener("click", (e) => {
+    //   e.preventDefault();
+
+    //   const filters = getFiltersFromLocalStorage();
+    //   filters.category = filters.category.filter(c => c !== category);
+    //   filterFunction(list, filters); 
+    // });
+
+    const text = document.createElement("span");
+    text.textContent = category;
+
+    pill.append(text);
+
+    parentDiv.append(pill);
+  }
 }
+
 export {
   getCityFromURL,
   fetchAdventures,
