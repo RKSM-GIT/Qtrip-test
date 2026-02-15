@@ -63,7 +63,7 @@ function createAdventureCol(adventure) {
 
   const anchorTag = document.createElement("a");
   anchorTag.id = adventure.id;
-  anchorTag.href = `../detail/?adventure=${adventure.id}`;
+  anchorTag.href = `../adventures/detail/?adventure=${adventure.id}`;
 
   const adventureCard = document.createElement("div");
   adventureCard.classList.add("activity-card");

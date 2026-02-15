@@ -2,35 +2,153 @@ import config from "../conf/index.js";
 
 //Implementation to extract adventure ID from query params
 function getAdventureIdFromURL(search) {
-  // TODO: MODULE_ADVENTURE_DETAILS
+  // DONE: MODULE_ADVENTURE_DETAILS
   // 1. Get the Adventure Id from the URL
-
+  const params = new URLSearchParams(search);
 
   // Place holder for functionality to work in the Stubs
-  return null;
+  return params.get("adventure");
 }
+
 //Implementation of fetch call with a paramterized input based on adventure ID
 async function fetchAdventureDetails(adventureId) {
-  // TODO: MODULE_ADVENTURE_DETAILS
+  // DONE: MODULE_ADVENTURE_DETAILS
   // 1. Fetch the details of the adventure by making an API call
+  const url = config.backendEndpoint + "/adventures/detail?adventure=" + adventureId;
 
-
-  // Place holder for functionality to work in the Stubs
-  return null;
+  try {
+    const headers = await fetch(url);
+    const result = await headers.json();
+    return result;
+  } catch(exception) {
+    console.log(`Error while fetching adventure details. Id: ${adventureId}, url: ${url}, error: ${exception}`);
+    return null;
+  }
 }
 
 //Implementation of DOM manipulation to add adventure details to DOM
 function addAdventureDetailsToDOM(adventure) {
-  // TODO: MODULE_ADVENTURE_DETAILS
+  // DONE: MODULE_ADVENTURE_DETAILS
   // 1. Add the details of the adventure to the HTML DOM
+  console.log({adventure});
+  document.querySelector("#adventure-name").textContent = adventure.name;
+  document.querySelector("#adventure-subtitle").textContent = adventure.subtitle;
+  document.querySelector("#adventure-content").textContent = adventure.content;
 
+  const photoGallery = document.querySelector("#photo-gallery");
+  photoGallery.innerHTML = "";
+
+  for(const image of adventure.images) {
+    const imageDiv = document.createElement("div");
+    imageDiv.classList.add("col-12");
+
+    const imageTag = document.createElement("img");
+    imageTag.classList.add("activity-card-image");
+    imageTag.src = image;
+
+    imageDiv.append(imageTag);
+    photoGallery.append(imageDiv);
+  }
+}
+
+function makeCarouselIndicator(images) {
+  const carouselIndicators = document.createElement("div");
+  carouselIndicators.classList.add("carousel-indicators");
+
+  for(let index=0; index<images.length; ++index) {
+    const indicatorBtn = document.createElement("button");
+    indicatorBtn.type = "button";
+    indicatorBtn.setAttribute("data-bs-target", "#adventureCarousel");
+    indicatorBtn.setAttribute("data-bs-slide-to", index);
+    indicatorBtn.setAttribute("aria-label", `Slide ${index + 1}`);
+
+    if(index === 0) {
+      indicatorBtn.classList.add("active");
+      indicatorBtn.setAttribute("aria-current", "true");
+    }
+
+    carouselIndicators.append(indicatorBtn);
+  }
+
+  return carouselIndicators;
+}
+
+function makeCarouselInnerDiv(images) {
+  const carouselInnerDiv = document.createElement("div");
+  carouselInnerDiv.classList.add("carousel-inner");
+  
+  for(const [index, image] of images.entries()) {
+    const imageDiv = document.createElement("div");
+    imageDiv.classList.add("carousel-item");
+    if(index === 0) {
+      imageDiv.classList.add("active");
+    }
+
+    const imageTag = document.createElement("img");
+    imageTag.classList.add("activity-card-image");
+    imageTag.src = image;
+
+    imageDiv.append(imageTag);
+    carouselInnerDiv.append(imageDiv);
+  }
+
+  return carouselInnerDiv;
+}
+
+function makeCarouselControlLeft() {
+  const controlLeft = document.createElement("button");
+
+  controlLeft.classList.add("carousel-control-prev");
+  controlLeft.type = "button";
+  controlLeft.setAttribute("data-bs-target", "#adventureCarousel");
+  controlLeft.setAttribute("data-bs-slide", "prev");
+
+  controlLeft.innerHTML = `
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Previous</span>
+  `
+
+  return controlLeft;
+}
+
+function makeCarouselControlRight() {
+  const controlRight = document.createElement("button");
+
+  controlRight.classList.add("carousel-control-next");
+  controlRight.type = "button";
+  controlRight.setAttribute("data-bs-target", "#adventureCarousel");
+  controlRight.setAttribute("data-bs-slide", "next");
+
+  controlRight.innerHTML = `
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Previous</span>
+  `
+
+  return controlRight;
 }
 
 //Implementation of bootstrap gallery component
 function addBootstrapPhotoGallery(images) {
   // TODO: MODULE_ADVENTURE_DETAILS
   // 1. Add the bootstrap carousel to show the Adventure images
+  const photoGallery = document.querySelector("#photo-gallery");
+  photoGallery.innerHTML = "";
 
+  const galleryCol = document.createElement("div");
+  galleryCol.classList.add("col-12");
+
+  const carouselDiv = document.createElement("div");
+  carouselDiv.classList.add("carousel", "slide");
+  carouselDiv.id = "adventureCarousel";
+
+  const carouselIndicators = makeCarouselIndicator(images);
+  const carouselInnerDiv = makeCarouselInnerDiv(images);
+  const carouselControlLeft = makeCarouselControlLeft();
+  const carouselControlRight = makeCarouselControlRight();
+
+  carouselDiv.append(carouselIndicators, carouselInnerDiv, carouselControlLeft, carouselControlRight);
+  galleryCol.append(carouselDiv);
+  photoGallery.append(galleryCol);
 }
 
 //Implementation of conditional rendering of DOM based on availability
