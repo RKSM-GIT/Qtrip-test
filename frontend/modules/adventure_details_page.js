@@ -30,7 +30,6 @@ async function fetchAdventureDetails(adventureId) {
 function addAdventureDetailsToDOM(adventure) {
   // DONE: MODULE_ADVENTURE_DETAILS
   // 1. Add the details of the adventure to the HTML DOM
-  console.log({adventure});
   document.querySelector("#adventure-name").textContent = adventure.name;
   document.querySelector("#adventure-subtitle").textContent = adventure.subtitle;
   document.querySelector("#adventure-content").textContent = adventure.content;
@@ -129,7 +128,7 @@ function makeCarouselControlRight() {
 
 //Implementation of bootstrap gallery component
 function addBootstrapPhotoGallery(images) {
-  // TODO: MODULE_ADVENTURE_DETAILS
+  // DONE: MODULE_ADVENTURE_DETAILS
   // 1. Add the bootstrap carousel to show the Adventure images
   const photoGallery = document.querySelector("#photo-gallery");
   photoGallery.innerHTML = "";
@@ -153,30 +152,78 @@ function addBootstrapPhotoGallery(images) {
 
 //Implementation of conditional rendering of DOM based on availability
 function conditionalRenderingOfReservationPanel(adventure) {
-  // TODO: MODULE_RESERVATIONS
+  // DONE: MODULE_RESERVATIONS
   // 1. If the adventure is already reserved, display the sold-out message.
+  const soldOutDiv = document.querySelector("#reservation-panel-sold-out");
+  const reservationDiv = document.querySelector("#reservation-panel-available");
 
+  if(adventure.available) {
+    soldOutDiv.style.display = "none";
+    reservationDiv.style.display = "block";
+    document.querySelector("#reservation-person-cost").textContent = adventure.costPerHead;
+  } else {
+    soldOutDiv.style.display = "block";
+    reservationDiv.style.display = "none";
+  }
 }
 
 //Implementation of reservation cost calculation based on persons
 function calculateReservationCostAndUpdateDOM(adventure, persons) {
-  // TODO: MODULE_RESERVATIONS
+  // DONE: MODULE_RESERVATIONS
   // 1. Calculate the cost based on number of persons and update the reservation-cost field
-
+  const totalCost = persons * adventure.costPerHead;
+  document.querySelector("#reservation-cost").textContent = totalCost;
 }
 
 //Implementation of reservation form submission
 function captureFormSubmit(adventure) {
-  // TODO: MODULE_RESERVATIONS
+  // DONE: MODULE_RESERVATIONS
   // 1. Capture the query details and make a POST API call using fetch() to make the reservation
   // 2. If the reservation is successful, show an alert with "Success!" and refresh the page. If the reservation fails, just show an alert with "Failed!".
+  const form = document.querySelector("#myForm");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const formData = new FormData(form);
+    const postBody = Object.fromEntries(formData.entries());
+    postBody.adventure = adventure.id;
+    postBody.person = +postBody.person;
+    const url = config.backendEndpoint + "/reservations/new";
+
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(postBody)
+      });
+
+      if(!res.ok) {
+        const errorBody = await res.json();
+        throw new Error(`Server responded with ${res.statusText} status: ${errorBody.message ?? errorBody}`);
+      }
+
+      alert("Success!");
+      window.location.reload();
+
+    } catch(err) {
+      console.log("Error making reservation. Body:", postBody, `Url: ${url}, Error: ${err}`);
+      alert("Failed!");
+    }
+  });
 }
 
 //Implementation of success banner after reservation
 function showBannerIfAlreadyReserved(adventure) {
-  // TODO: MODULE_RESERVATIONS
+  // DONE: MODULE_RESERVATIONS
   // 1. If user has already reserved this adventure, show the reserved-banner, else don't
-
+  const banner = document.querySelector("#reserved-banner");
+  if(adventure.reserved) {
+    banner.style.display = "block";
+  } else {
+    banner.style.display = "none";
+  }
 }
 
 export {

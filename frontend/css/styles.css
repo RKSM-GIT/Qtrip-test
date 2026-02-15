@@ -257,7 +257,7 @@ input[type="number"] {
 }
 .reservation-visit-button {
   background-color: rgb(255, 145, 0);
-  color: #fff;
+  color: #fff !important;
   display: flex;
   justify-content: center;
   align-items: center;
